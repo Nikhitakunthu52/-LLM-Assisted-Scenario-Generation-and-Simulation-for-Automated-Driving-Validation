@@ -67,8 +67,13 @@ def load_csv(csv: Path) -> pd.DataFrame:
     return pd.read_csv(csv, skipinitialspace=True)
 
 
+# esmini's viewer brightness responds only to <Sun illuminance> (lux). Physically correct night
+# values (<1000 lux) render solid black, so night videos use a "visible night" level.
+VISIBLE_NIGHT_LUX = 20000
+
+
 def record_video(xosc: Path, out_mp4: Path, dt: float = 0.05, size=(960, 540),
-                 daylight: bool = True, camera: str = "orbit") -> Path | None:
+                 daylight: bool = True, camera: str = "orbit", visible_night: bool = True) -> Path | None:
     """Render with the esmini viewer (needs a display; uses xvfb-run on Linux if available).
 
     daylight=True renders without the report's lighting/weather so the video is readable;
@@ -80,6 +85,13 @@ def record_video(xosc: Path, out_mp4: Path, dt: float = 0.05, size=(960, 540),
             txt = re.sub(r"<GlobalAction>\s*<EnvironmentAction>.*?</GlobalAction>", "", src.read_text(), flags=re.S)
             src = xosc.resolve().with_name(xosc.stem + "_render.xosc")
             src.write_text(txt)
+        elif visible_night:
+            txt = src.read_text()
+            new = re.sub(r'illuminance="([0-9.]+)"',
+                         lambda m: f'illuminance="{max(float(m.group(1)), VISIBLE_NIGHT_LUX)}"', txt)
+            if new != txt:
+                src = xosc.resolve().with_name(xosc.stem + "_render.xosc")
+                src.write_text(new)
         cmd = [_exe("esmini"), "--window", "0", "0", str(size[0]), str(size[1]), "--osc", str(src),
                "--fixed_timestep", str(dt), "--capture_screen", "--disable_log", "--camera_mode", camera,
                "--follow_object", "0", "--info_text", "0", "--hide_route_waypoints"] + _path_args()
@@ -95,6 +107,6 @@ def record_video(xosc: Path, out_mp4: Path, dt: float = 0.05, size=(960, 540),
                         "-i", str(Path(tmp) / f"screen_shot_%05d{ext}"), "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
                         "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(out_mp4)],
                        capture_output=True, timeout=600)
-        if daylight and src != xosc.resolve():
+        if src != xosc.resolve():
             src.unlink(missing_ok=True)
     return out_mp4 if out_mp4.exists() else None

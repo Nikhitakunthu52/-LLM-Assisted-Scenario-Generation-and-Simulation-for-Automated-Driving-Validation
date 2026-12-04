@@ -6,6 +6,7 @@ Backends
   openai : any OpenAI-compatible chat API (OpenAI, Groq, Together, a
            Hugging Face Inference Endpoint, vLLM, LM Studio ...). Set
            LLM_BASE_URL, LLM_API_KEY, LLM_MODEL.
+  facts  : NO LLM - rule-based facts from coded fields/EDR + documented defaults (deterministic).
   rules  : keyword/regex baseline with NO LLM. Used for offline testing and
            as the comparison baseline in the demo ("what does the LLM add?").
 """
@@ -49,7 +50,7 @@ Return ONLY a JSON object that matches the provided schema. Rules:
 Never refuse. If text is redacted, use coded fields and typical values and say so in assumptions."""
 
 
-def report_to_prompt(report: dict) -> str:
+def report_to_prompt(report: dict, facts_block: str = "") -> str:
     coded = json.dumps(report.get("coded_fields", {}), indent=1)
     edr = ""
     if report.get("edr_precrash"):
@@ -60,7 +61,7 @@ def report_to_prompt(report: dict) -> str:
         edr = "\n\nEDR PRE-CRASH DATA (time relative to impact):\n" + "\n".join(lines)
     return (f"REPORT SOURCE: {report.get('source_type', 'unknown')}\n\n"
             f"NARRATIVE:\n{report.get('narrative', '')}\n\nCODED FIELDS:\n{coded}{edr}\n\n"
-            "Produce the scenario JSON.")
+            + (facts_block + "\n\n" if facts_block else "") + "Produce the scenario JSON.")
 
 
 def _parse_json(text: str) -> dict:
@@ -72,23 +73,24 @@ def _parse_json(text: str) -> dict:
 
 
 # ---------------------------------------------------------------- backends
-def extract_ollama(report: dict, model: str | None = None) -> dict:
+def extract_ollama(report: dict, model: str | None = None, facts_block: str = "") -> dict:
     url = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/") + "/api/chat"
     model = model or os.getenv("OLLAMA_MODEL", "llama3.1:8b")
     body = {
         "model": model,
         "stream": False,
         "format": SCENARIO_SCHEMA,          # structured outputs (Ollama >= 0.5)
-        "options": {"temperature": 0, "seed": 42},
+        "options": {"temperature": float(os.getenv("LLM_TEMPERATURE", "0")),
+                    **({"seed": 42} if os.getenv("LLM_TEMPERATURE", "0") == "0" else {})},
         "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                     {"role": "user", "content": report_to_prompt(report)}],
+                     {"role": "user", "content": report_to_prompt(report, facts_block)}],
     }
     r = requests.post(url, json=body, timeout=300)
     r.raise_for_status()
     return _parse_json(r.json()["message"]["content"])
 
 
-def extract_openai(report: dict, model: str | None = None) -> dict:
+def extract_openai(report: dict, model: str | None = None, facts_block: str = "") -> dict:
     base = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     key = os.getenv("LLM_API_KEY")
     if not key:
@@ -96,10 +98,10 @@ def extract_openai(report: dict, model: str | None = None) -> dict:
     model = model or os.getenv("LLM_MODEL", "gpt-4o-mini")
     body = {
         "model": model,
-        "temperature": 0,
+        "temperature": float(os.getenv("LLM_TEMPERATURE", "0")),
         "response_format": {"type": "json_object"},
         "messages": [{"role": "system", "content": SYSTEM_PROMPT + "\n\nJSON schema:\n" + json.dumps(SCENARIO_SCHEMA)},
-                     {"role": "user", "content": report_to_prompt(report)}],
+                     {"role": "user", "content": report_to_prompt(report, facts_block)}],
     }
     r = requests.post(f"{base}/chat/completions", json=body, timeout=300,
                       headers={"Authorization": f"Bearer {key}"})
@@ -112,7 +114,7 @@ def _num(pattern: str, text: str) -> float | None:
     return float(m.group(1)) if m else None
 
 
-def extract_rules(report: dict, model: str | None = None) -> dict:
+def extract_rules(report: dict, model: str | None = None, facts_block: str = "") -> dict:
     """No-LLM baseline: keywords + regex. Deliberately simple."""
     coded = report.get("coded_fields", {})
     text = (report.get("narrative", "") + " " + json.dumps(coded)).lower()
@@ -152,18 +154,39 @@ def extract_rules(report: dict, model: str | None = None) -> dict:
     }
 
 
-BACKENDS = {"ollama": extract_ollama, "openai": extract_openai, "rules": extract_rules}
+def extract_facts_only(report: dict, model: str | None = None, facts_block: str = "") -> dict:
+    """No LLM: rule-based facts + documented defaults. Fully deterministic."""
+    from . import facts as F
+    return F.fill_defaults(F.extract_facts(report))
+
+
+BACKENDS = {"ollama": extract_ollama, "openai": extract_openai, "rules": extract_rules, "facts": extract_facts_only}
 
 
 def extract(report: dict, backend: str = "ollama", model: str | None = None,
-            retries: int = 2) -> tuple[dict, float]:
-    """Return (spec, seconds). Retries on malformed output."""
+            retries: int = 2, use_facts: bool = True) -> tuple[dict, float, dict]:
+    """Return (spec, seconds, info). Retries on malformed output.
+
+    use_facts=True (default): rule-extracted facts are put in the prompt as FIXED FACTS and
+    forced onto the result afterwards, so the LLM can only decide the genuinely missing fields.
+    info = {"provenance": [...], "overridden": [...], "validation_targets": {...}}
+    """
+    from . import facts as F
+    fx = F.extract_facts(report) if use_facts else None
+    block = F.facts_prompt_block(fx) if fx else ""
     fn = BACKENDS[backend]
     last = None
     for _ in range(retries + 1):
         t0 = time.time()
         try:
-            return fn(report, model), time.time() - t0
+            spec = fn(report, model, block)
+            secs = time.time() - t0
+            info = {"provenance": [], "overridden": [], "validation_targets": {}}
+            if fx:
+                spec, over = F.apply_facts(spec, fx)
+                info = {"provenance": fx.prov, "overridden": over, "validation_targets": fx.validation,
+                        "roles": fx.values.get("_roles")}
+            return spec, secs, info
         except (ValueError, json.JSONDecodeError, KeyError) as e:
             last = e
     raise RuntimeError(f"{backend} failed after {retries + 1} attempts: {last}")

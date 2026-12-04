@@ -1,0 +1,27 @@
+{
+  "_doc": "How environment conditions change vehicle/driver/ADAS behaviour in what-if runs. esmini itself treats lighting/weather as visual only, so these effects are modelled explicitly. All values are tunable engineering assumptions - change them here, not in code.",
+
+  "friction_mu": {"dry": 0.8, "wet": 0.55, "icy": 0.2,
+    "_note": "caps every deceleration (driver, AEB, other vehicle) at mu * 9.81 m/s^2"},
+
+  "driver_reaction_add_s": {
+    "light":   {"day": 0.0, "dusk": 0.2, "night": 0.5},
+    "weather": {"clear": 0.0, "rain": 0.2, "fog": 0.4, "snow": 0.3},
+    "_note": "added relative to the reported conditions: a reaction time calibrated at night gets 0.5 s shorter in daylight"},
+
+  "sensor_range_m": {
+    "camera": {"day": 150, "dusk": 110, "night": 70},
+    "radar":  {"day": 160, "dusk": 160, "night": 160},
+    "_note": "range in clear weather; multiplied by weather_range_factor"},
+
+  "weather_range_factor": {
+    "camera": {"clear": 1.0, "rain": 0.7, "fog": 0.35, "snow": 0.5},
+    "radar":  {"clear": 1.0, "rain": 0.9, "fog": 0.9,  "snow": 0.8}},
+
+  "aeb": {"ttc_s": 1.6, "decel_mps2": 9.0,
+    "_note": "automatic emergency braking: brakes when time-to-collision < ttc_s AND target within sensor range"},
+
+  "lka": {"delay_s": 0.4, "max_lateral_acc_mps2": 3.0,
+    "available": {"clear": true, "rain": true, "fog": true, "snow": false},
+    "_note": "lane keeping / emergency lane keeping on the departing vehicle: steers back to lane centre delay_s after the departure starts; needs visible lane markings (not in snow)"}
+}

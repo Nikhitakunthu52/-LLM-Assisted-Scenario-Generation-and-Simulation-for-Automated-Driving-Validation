@@ -21,6 +21,18 @@ flowchart LR
 
 ---
 
+## New (Dec): feedback from Dr. Tang → see [docs/DEC_FEEDBACK_RESPONSE.md](docs/DEC_FEEDBACK_RESPONSE.md)
+
+| Ask | Where |
+|---|---|
+| Consistent extraction (agent/SKILL) | `src/crash2sim/facts.py`, `--backend facts`, `.claude/skills/crash-report-to-scenario/`, `eval_consistency.py` |
+| Night demo + sunlight parameter | `outputs/night_demo/` · `Sun@illuminance` |
+| GPS + weather enrichment | `src/crash2sim/enrich.py`, `scripts/enrich_report.py` |
+| More CIREN cases | `scripts/ciren_batch.py data/raw/*.xlsx` |
+| **What if ADAS / environment changed in the last 5 s** | `whatif.py CIREN_8392 --videos` → `outputs/whatif/` |
+
+![what-if](outputs/whatif/CIREN_8392/outcome_matrix.png)
+
 ## Quick start
 
 ```bash

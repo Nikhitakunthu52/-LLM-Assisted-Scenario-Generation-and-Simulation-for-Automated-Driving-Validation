@@ -1,0 +1,2 @@
+report_id,source,backend,llm_seconds,field_accuracy,status,scenario_type,confidence,n_assumptions,xosc,sim_collision,collision_time_s,min_center_distance_m,ego_brake_start_s,duration_s,impact_speed_ego_kph,impact_speed_other_kph,closing_speed_kph,reproduces_report
+CIREN_8392,NHTSA CIREN/CISS in-depth investigation (Crash Viewer export),facts,0.0,1.0,ok,head_on,high,4,scenarios/generated/facts/CIREN_8392.xosc,True,5.15,0.58,3.4,7.9,43.6,74.1,117.7,True

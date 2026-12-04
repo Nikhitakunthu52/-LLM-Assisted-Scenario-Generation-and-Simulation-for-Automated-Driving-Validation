@@ -1,0 +1,9 @@
+{
+  "_doc": "Documented default values used when a report does not state a quantity. Every use is logged as source='default' in provenance. Tune here, not in code.",
+  "reaction_time_s": {"day": 1.0, "dusk": 1.3, "night": 1.5,
+                       "_source": "typical perception-reaction times for an expected-but-unannounced hazard; longer in low light"},
+  "brake_decel_mps2": {"dry": 7.0, "wet": 5.0, "icy": 2.0,
+                        "_source": "full braking ~0.7 g dry, ~0.5 g wet, ~0.2 g ice"},
+  "friction_mu": {"dry": 0.8, "wet": 0.55, "icy": 0.2,
+                   "_source": "tire-road friction; caps achievable deceleration at mu*g"}
+}

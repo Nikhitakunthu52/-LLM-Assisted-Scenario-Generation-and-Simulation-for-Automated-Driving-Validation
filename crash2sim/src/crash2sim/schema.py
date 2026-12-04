@@ -32,6 +32,10 @@ SCENARIO_SCHEMA: dict = {
                 "light": {"type": "string", "enum": ["day", "dusk", "night"]},
                 "weather": {"type": "string", "enum": ["clear", "rain", "fog", "snow"]},
                 "surface": {"type": "string", "enum": ["dry", "wet", "icy"]},
+                "sun_illuminance": {"type": "number", "minimum": 0, "description": "optional, lux (from GPS+time enrichment)"},
+                "sun_elevation_deg": {"type": "number", "minimum": -90, "maximum": 90},
+                "sun_azimuth_deg": {"type": "number", "minimum": 0, "maximum": 360},
+                "date_time": {"type": "string", "description": "optional local crash time, ISO 8601"},
             },
         },
         "ego": {

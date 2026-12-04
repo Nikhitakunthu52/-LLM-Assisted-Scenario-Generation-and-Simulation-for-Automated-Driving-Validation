@@ -1,0 +1,16 @@
+env_name,adas_name,sim_collision,severity_kph,ego_delta_v_kph,impact_speed_ego_kph,impact_speed_other_kph,collision_time_s,ego_reaction_time_s,friction_mu,aeb,lka,xosc
+as reported,no ADAS,True,23.1,,47.8,24.7,5.25,2.4,0.8,,,outputs/whatif/CISS_A1/runs/v00/CISS_A1_v00.xosc
+as reported,AEB camera,False,0.0,,,,,2.4,0.8,"camera, range 150.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CISS_A1/runs/v01/CISS_A1_v01.xosc
+as reported,AEB radar,False,0.0,,,,,2.4,0.8,"radar, range 160.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CISS_A1/runs/v02/CISS_A1_v02.xosc
+day,no ADAS,True,23.1,,47.8,24.7,5.25,2.4,0.8,,,outputs/whatif/CISS_A1/runs/v03/CISS_A1_v03.xosc
+day,AEB camera,False,0.0,,,,,2.4,0.8,"camera, range 150.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CISS_A1/runs/v04/CISS_A1_v04.xosc
+day,AEB radar,False,0.0,,,,,2.4,0.8,"radar, range 160.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CISS_A1/runs/v05/CISS_A1_v05.xosc
+wet road,no ADAS,True,28.1,,53.4,25.3,5.2,2.4,0.55,,,outputs/whatif/CISS_A1/runs/v06/CISS_A1_v06.xosc
+wet road,AEB camera,True,10.6,,25.2,14.6,6.05,2.4,0.55,"camera, range 150.0 m, TTC<1.6 s, 5.4 m/s^2",,outputs/whatif/CISS_A1/runs/v07/CISS_A1_v07.xosc
+wet road,AEB radar,True,10.6,,25.2,14.6,6.05,2.4,0.55,"radar, range 160.0 m, TTC<1.6 s, 5.4 m/s^2",,outputs/whatif/CISS_A1/runs/v08/CISS_A1_v08.xosc
+fog,no ADAS,True,35.8,,63.0,27.2,5.05,2.8,0.8,,,outputs/whatif/CISS_A1/runs/v09/CISS_A1_v09.xosc
+fog,AEB camera,False,0.0,,,,,2.8,0.8,"camera, range 52.5 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CISS_A1/runs/v10/CISS_A1_v10.xosc
+fog,AEB radar,False,0.0,,,,,2.8,0.8,"radar, range 144.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CISS_A1/runs/v11/CISS_A1_v11.xosc
+icy road,no ADAS,True,19.9,,54.2,34.3,6.4,2.4,0.2,,,outputs/whatif/CISS_A1/runs/v12/CISS_A1_v12.xosc
+icy road,AEB camera,True,19.9,,54.2,34.3,6.4,2.4,0.2,"camera, range 150.0 m, TTC<1.6 s, 1.96 m/s^2",,outputs/whatif/CISS_A1/runs/v13/CISS_A1_v13.xosc
+icy road,AEB radar,True,19.9,,54.2,34.3,6.4,2.4,0.2,"radar, range 160.0 m, TTC<1.6 s, 1.96 m/s^2",,outputs/whatif/CISS_A1/runs/v14/CISS_A1_v14.xosc

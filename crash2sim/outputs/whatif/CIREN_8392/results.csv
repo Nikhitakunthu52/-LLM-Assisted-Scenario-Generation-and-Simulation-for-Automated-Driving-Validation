@@ -1,0 +1,26 @@
+env_name,adas_name,sim_collision,severity_kph,ego_delta_v_kph,impact_speed_ego_kph,impact_speed_other_kph,collision_time_s,ego_reaction_time_s,friction_mu,aeb,lka,xosc
+as reported,no ADAS,True,112.6,59.4,42.6,70.0,5.15,1.5,0.8,,,outputs/whatif/CIREN_8392/runs/v00/CIREN_8392_v00.xosc
+as reported,AEB camera,True,105.3,55.6,35.7,69.6,5.2,1.5,0.8,"camera, range 70.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CIREN_8392/runs/v01/CIREN_8392_v01.xosc
+as reported,AEB radar,True,101.1,53.4,31.5,69.6,5.25,1.5,0.8,"radar, range 160.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CIREN_8392/runs/v02/CIREN_8392_v02.xosc
+as reported,LKA on drifting car,False,0.0,,,,,1.5,0.8,,steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v03/CIREN_8392_v03.xosc
+as reported,AEB radar + LKA,False,0.0,,,,,1.5,0.8,"radar, range 160.0 m, TTC<1.6 s, 7.85 m/s^2",steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v04/CIREN_8392_v04.xosc
+day,no ADAS,True,93.3,49.2,23.7,69.6,5.4,1.0,0.8,,,outputs/whatif/CIREN_8392/runs/v05/CIREN_8392_v05.xosc
+day,AEB camera,True,82.2,43.4,13.1,69.1,5.5,1.0,0.8,"camera, range 150.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CIREN_8392/runs/v06/CIREN_8392_v06.xosc
+day,AEB radar,True,82.2,43.4,13.1,69.1,5.5,1.0,0.8,"radar, range 160.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CIREN_8392/runs/v07/CIREN_8392_v07.xosc
+day,LKA on drifting car,False,0.0,,,,,1.0,0.8,,steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v08/CIREN_8392_v08.xosc
+day,AEB radar + LKA,False,0.0,,,,,1.0,0.8,"radar, range 160.0 m, TTC<1.6 s, 7.85 m/s^2",steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v09/CIREN_8392_v09.xosc
+wet road,no ADAS,True,124.5,65.7,54.0,70.5,5.1,1.5,0.55,,,outputs/whatif/CIREN_8392/runs/v10/CIREN_8392_v10.xosc
+wet road,AEB camera,True,124.5,65.7,54.0,70.5,5.1,1.5,0.55,"camera, range 70.0 m, TTC<1.6 s, 5.4 m/s^2",,outputs/whatif/CIREN_8392/runs/v11/CIREN_8392_v11.xosc
+wet road,AEB radar,True,122.5,64.7,52.0,70.5,5.1,1.5,0.55,"radar, range 160.0 m, TTC<1.6 s, 5.4 m/s^2",,outputs/whatif/CIREN_8392/runs/v12/CIREN_8392_v12.xosc
+wet road,LKA on drifting car,False,0.0,,,,,1.5,0.55,,steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v13/CIREN_8392_v13.xosc
+wet road,AEB radar + LKA,False,0.0,,,,,1.5,0.55,"radar, range 160.0 m, TTC<1.6 s, 5.4 m/s^2",steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v14/CIREN_8392_v14.xosc
+fog,no ADAS,True,125.7,66.3,55.2,70.5,5.05,1.9,0.8,,,outputs/whatif/CIREN_8392/runs/v15/CIREN_8392_v15.xosc
+fog,AEB camera,True,121.8,64.3,51.3,70.5,5.05,1.9,0.8,"camera, range 24.5 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CIREN_8392/runs/v16/CIREN_8392_v16.xosc
+fog,AEB radar,True,101.1,53.4,31.5,69.6,5.25,1.9,0.8,"radar, range 144.0 m, TTC<1.6 s, 7.85 m/s^2",,outputs/whatif/CIREN_8392/runs/v17/CIREN_8392_v17.xosc
+fog,LKA on drifting car,False,0.0,,,,,1.9,0.8,,steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v18/CIREN_8392_v18.xosc
+fog,AEB radar + LKA,False,0.0,,,,,1.9,0.8,"radar, range 144.0 m, TTC<1.6 s, 7.85 m/s^2",steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v19/CIREN_8392_v19.xosc
+icy road,no ADAS,True,150.8,79.6,76.7,74.1,4.95,1.5,0.2,,,outputs/whatif/CIREN_8392/runs/v20/CIREN_8392_v20.xosc
+icy road,AEB camera,True,150.8,79.6,76.7,74.1,4.95,1.5,0.2,"camera, range 70.0 m, TTC<1.6 s, 1.96 m/s^2",,outputs/whatif/CIREN_8392/runs/v21/CIREN_8392_v21.xosc
+icy road,AEB radar,True,150.1,79.2,76.0,74.1,4.95,1.5,0.2,"radar, range 160.0 m, TTC<1.6 s, 1.96 m/s^2",,outputs/whatif/CIREN_8392/runs/v22/CIREN_8392_v22.xosc
+icy road,LKA on drifting car,False,0.0,,,,,1.5,0.2,,steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v23/CIREN_8392_v23.xosc
+icy road,AEB radar + LKA,False,0.0,,,,,1.5,0.2,"radar, range 160.0 m, TTC<1.6 s, 1.96 m/s^2",steers back after 0.4 s,outputs/whatif/CIREN_8392/runs/v24/CIREN_8392_v24.xosc

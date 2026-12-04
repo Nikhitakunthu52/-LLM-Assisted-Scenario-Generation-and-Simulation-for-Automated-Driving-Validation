@@ -1,0 +1,83 @@
+{
+  "provenance": [
+    {
+      "field": "scenario_type",
+      "value": "head_on",
+      "source": "coded",
+      "evidence": "manner of collision / crash configuration = head-on"
+    },
+    {
+      "field": "other.maneuver",
+      "value": "lane_departure",
+      "source": "derived",
+      "evidence": "implied by scenario_type head_on"
+    },
+    {
+      "field": "environment.light",
+      "value": "night",
+      "source": "coded",
+      "evidence": "V2_lightcond = 'Dark'"
+    },
+    {
+      "field": "environment.weather",
+      "value": "clear",
+      "source": "coded",
+      "evidence": "V2_weather = 'Clear'"
+    },
+    {
+      "field": "environment.surface",
+      "value": "dry",
+      "source": "coded",
+      "evidence": "V2_surfcond = 'Dry'"
+    },
+    {
+      "field": "ego.vehicle",
+      "value": "car",
+      "source": "coded",
+      "evidence": "V2_bodytype = '4-door sedan, hardtop'"
+    },
+    {
+      "field": "other.vehicle",
+      "value": "car",
+      "source": "coded",
+      "evidence": "V1_bodytype = '4-door sedan, hardtop'"
+    },
+    {
+      "field": "other.speed_kph",
+      "value": 87.5,
+      "source": "edr",
+      "evidence": "V1 EDR mean speed -5.0 s .. brake onset (-1.5 s)"
+    },
+    {
+      "field": "other.brake_ttc_s",
+      "value": 1.5,
+      "source": "edr",
+      "evidence": "V1 EDR service brake first 'Engaged' at -1.5 s"
+    },
+    {
+      "field": "other.decel_mps2",
+      "value": 2.07,
+      "source": "derived",
+      "evidence": "V1 EDR 81.8 -> 70.6 km/h over 1.5 s"
+    },
+    {
+      "field": "collision_reported",
+      "value": true,
+      "source": "coded",
+      "evidence": "case is an investigated crash (vehicles made contact)"
+    }
+  ],
+  "overridden": [],
+  "validation_targets": {
+    "other_impact_speed_kph": 70.6,
+    "other_brake_onset_before_impact_s": 1.5,
+    "closing_speed_kph_from_delta_v": 111.9,
+    "ego_impact_speed_kph_est": 41.3,
+    "delta_v_note": "Collision fits model - results appear low"
+  },
+  "roles": {
+    "ego": "V2",
+    "other": "V1",
+    "reason": "V1 left its lane (preloc/critcat) -> other; V2 stayed in lane -> ego"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scenario_type": "head_on",
+  "environment": {
+    "light": "night",
+    "weather": "clear",
+    "surface": "dry"
+  },
+  "ego": {
+    "vehicle": "car",
+    "speed_kph": 89.0,
+    "reacts": true,
+    "reaction_time_s": 1.5,
+    "brake_decel_mps2": 7.0
+  },
+  "other": {
+    "vehicle": "car",
+    "maneuver": "lane_departure",
+    "speed_kph": 87.5,
+    "final_speed_kph": 0.0,
+    "decel_mps2": 2.07,
+    "brake_ttc_s": 1.5,
+    "gap_m": null
+  },
+  "collision_reported": true,
+  "assumptions": [
+    "ego.reacts = True (defaults: assume ego reacted (most investigated crashes code an avoidance attempt))",
+    "ego.speed_kph = 89.0 (defaults: posted limit 89.0 km/h)",
+    "ego.reaction_time_s = 1.5 (defaults: night perception-reaction time)",
+    "ego.brake_decel_mps2 = 7.0 (defaults: dry braking)"
+  ],
+  "missing_info": [],
+  "confidence": "high"
+}

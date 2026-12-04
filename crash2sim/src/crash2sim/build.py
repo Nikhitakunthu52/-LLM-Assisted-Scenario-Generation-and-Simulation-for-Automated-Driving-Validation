@@ -46,12 +46,18 @@ def environment_action(env: dict) -> str:
         sun_elev, illum = 0.05, 400
     else:
         sun_elev, illum = 0.8, 90000
+    import math
+    if "sun_elevation_deg" in env:
+        sun_elev = round(math.radians(env["sun_elevation_deg"]), 4)
+    sun_az = round(math.radians(env.get("sun_azimuth_deg", 0.0)), 4)
+    illum = env.get("sun_illuminance", illum)
+    date_time = env.get("date_time") or f"2026-11-20T{LIGHT_TIME[env['light']]}"
     return f"""            <GlobalAction>
                <EnvironmentAction>
                   <Environment name="ReportEnvironment">
-                     <TimeOfDay animation="false" dateTime="2026-11-20T{LIGHT_TIME[env['light']]}"/>
+                     <TimeOfDay animation="false" dateTime="{date_time}"/>
                      <Weather fractionalCloudCover="{'eightOktas' if precip != 'dry' or fog < 1000 else 'oneOktas'}">
-                        <Sun azimuth="0.0" illuminance="{illum}" elevation="{sun_elev}"/>
+                        <Sun azimuth="{sun_az}" illuminance="{illum}" elevation="{sun_elev}"/>
                         <Fog visualRange="{fog}"/>
                         <Precipitation precipitationType="{precip}" precipitationIntensity="{intensity}"/>
                      </Weather>
@@ -185,6 +191,65 @@ def _cond_distance(other: str, dist_param: str, delay: float) -> str:
                            </Condition>"""
 
 
+def _aeb_group(other: str, ttc: float, rng: float, decel: float) -> str:
+    """Automatic emergency braking on Ego: TTC < ttc AND target within sensor range."""
+    return f"""            <ManeuverGroup maximumExecutionCount="1" name="AEBGroup">
+               <Actors selectTriggeringEntities="false"><EntityRef entityRef="Ego"/></Actors>
+               <Maneuver name="AEB">
+                  <Event name="AEBEvent" priority="override" maximumExecutionCount="1">
+                     <Action name="AEBBrake">
+                        <PrivateAction>
+                           <LongitudinalAction>
+                              <SpeedAction>
+                                 <SpeedActionDynamics dynamicsShape="linear" dynamicsDimension="rate" value="{decel}"/>
+                                 <SpeedActionTarget><AbsoluteTargetSpeed value="0"/></SpeedActionTarget>
+                              </SpeedAction>
+                           </LongitudinalAction>
+                        </PrivateAction>
+                     </Action>
+                     <StartTrigger>
+                        <ConditionGroup>
+{_cond_ttc_generic("Ego", other, str(ttc)).replace('name="BrakeTTC"', 'name="AEB_TTC"')}
+                           <Condition name="AEB_InSensorRange" delay="0" conditionEdge="none">
+                              <ByEntityCondition>
+                                 <TriggeringEntities triggeringEntitiesRule="any"><EntityRef entityRef="Ego"/></TriggeringEntities>
+                                 <EntityCondition>
+                                    <RelativeDistanceCondition entityRef="{other}" freespace="true" relativeDistanceType="euclidianDistance" rule="lessThan" value="{rng}"/>
+                                 </EntityCondition>
+                              </ByEntityCondition>
+                           </Condition>
+                        </ConditionGroup>
+                     </StartTrigger>
+                  </Event>
+               </Maneuver>
+            </ManeuverGroup>"""
+
+
+def _lka_event(delay: float, lat_acc: float) -> str:
+    """Lane keeping on the departing vehicle (head_on): steer back to lane centre."""
+    return f"""                  <Event name="LKAEvent" priority="override" maximumExecutionCount="1">
+                     <Action name="LKASteerBack">
+                        <PrivateAction>
+                           <LateralAction>
+                              <LaneOffsetAction continuous="false">
+                                 <LaneOffsetActionDynamics maxLateralAcc="{lat_acc}" dynamicsShape="sinusoidal"/>
+                                 <LaneOffsetTarget><AbsoluteTargetLaneOffset value="0"/></LaneOffsetTarget>
+                              </LaneOffsetAction>
+                           </LateralAction>
+                        </PrivateAction>
+                     </Action>
+                     <StartTrigger>
+                        <ConditionGroup>
+                           <Condition name="LKAIntervene" delay="{delay}" conditionEdge="none">
+                              <ByValueCondition>
+                                 <StoryboardElementStateCondition storyboardElementType="event" storyboardElementRef="LaneDepartureEvent" state="startTransition"/>
+                              </ByValueCondition>
+                           </Condition>
+                        </ConditionGroup>
+                     </StartTrigger>
+                  </Event>"""
+
+
 def build_xosc(spec: dict, report_id: str, out_dir: Path, daylight: bool = False) -> Path:
     """Render a validated + sanitized spec into an .xosc file. Returns the path.
 
@@ -288,6 +353,11 @@ def build_xosc(spec: dict, report_id: str, out_dir: Path, daylight: bool = False
                       stop_conditions=_stop_conditions(30))
         tmpl = "ltap_od.xosc.tmpl"
 
+    adas = spec.get("adas") or {}
+    aeb = adas.get("aeb")
+    values["adas_groups"] = _aeb_group(other, aeb["ttc_s"], aeb["range_m"], aeb["decel_mps2"]) if aeb else ""
+    lka = adas.get("lka_other")
+    values["lka_event"] = _lka_event(lka["delay_s"], lka["max_lateral_acc_mps2"]) if lka else ""
     xml = _render((TEMPLATES / tmpl).read_text(), values)
     out.write_text(xml)
     return out

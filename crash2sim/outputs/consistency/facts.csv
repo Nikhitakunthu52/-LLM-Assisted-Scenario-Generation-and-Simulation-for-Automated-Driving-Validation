@@ -1,0 +1,6 @@
+tag,report_id,runs,valid_runs,scenario_type,environment.light,environment.weather,environment.surface,ego.vehicle,ego.speed_kph,ego.reacts,ego.reaction_time_s,ego.brake_decel_mps2,other.vehicle,other.maneuver,other.speed_kph,other.decel_mps2,mean_agreement
+facts,CIREN_8392,3,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+facts,CISS_A1,3,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+facts,CISS_A2,3,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+facts,SGO_B1,3,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+facts,SGO_B2,3,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0

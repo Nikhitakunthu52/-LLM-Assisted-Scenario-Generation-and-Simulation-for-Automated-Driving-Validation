@@ -33,14 +33,16 @@ def load_env():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--backend", default="ollama", choices=["ollama", "openai", "rules", "ground_truth"])
+    ap.add_argument("--backend", default="ollama", choices=["ollama", "openai", "rules", "facts", "ground_truth"])
+    ap.add_argument("--no-facts", action="store_true",
+                    help="do not give the LLM rule-extracted facts (to measure what the facts layer adds)")
     ap.add_argument("--model", default=None, help="model name for ollama/openai backends")
     ap.add_argument("--reports", default="data/reports/*.json")
     ap.add_argument("--video", action="store_true", help="also render an mp4 with the esmini viewer")
     args = ap.parse_args()
     load_env()
 
-    tag = args.backend if not args.model else f"{args.backend}-{args.model.replace(':', '-').replace('/', '-')}"
+    tag = (args.backend if not args.model else f"{args.backend}-{args.model.replace(':', '-').replace('/', '-')}") + ("-nofacts" if args.no_facts else "")
     out_root = ROOT / "outputs" / tag
     xosc_dir = ROOT / "scenarios" / "generated" / tag
     rows = []
@@ -60,7 +62,10 @@ def main():
             if args.backend == "ground_truth":
                 raw, secs = {k: v for k, v in truth.items() if k != "validation_targets"}, 0.0
             else:
-                raw, secs = extract.extract(report, args.backend, args.model)
+                raw, secs, info = extract.extract(report, args.backend, args.model, use_facts=not args.no_facts)
+                (out / "provenance.json").write_text(json.dumps(info, indent=2, default=str))
+                if info.get("overridden"):
+                    print(f"  facts layer corrected {len(info['overridden'])} LLM value(s)")
         except Exception as e:  # noqa: BLE001
             print(f"  extraction failed: {e}")
             rows.append(dict(row, status=f"extract_failed: {e}"))

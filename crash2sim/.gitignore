@@ -20,3 +20,6 @@ data/raw/
 
 # esmini run logs
 log.txt
+
+# what-if per-run trajectories (regenerable)
+outputs/whatif/**/runs/**/sim.csv
