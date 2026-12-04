@@ -1,0 +1,7 @@
+env_name,adas_name,sim_collision,severity_kph,ego_delta_v_kph,ego_brake_start_s,collision_time_s,min_distance_m
+closed loop,scripted driver (as reported),True,23.1,,4.5,5.25,0.02
+closed loop,ALKS - Regulation,False,0.0,,0.1,,6.92
+closed loop,ALKS - Reference Driver,False,0.0,,0.1,,9.8
+closed loop,ALKS - RSS,False,0.0,,0.1,,9.57
+closed loop,ALKS - FSM,False,0.0,,0.1,,10.03
+closed loop,ACC (1.0 s gap),False,0.0,,0.4,,9.31
