@@ -19,10 +19,10 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-**esmini (simulator)**
-- Mac/Linux: `./scripts/setup_esmini.sh`
-- Windows: download `esmini-bin_Windows.zip` from https://github.com/esmini/esmini/releases and unzip it into `crash2sim/tools/`.
-- Optional, for real car models instead of boxes: download the esmini models pack (linked in esmini's README) and put the `models` folder in `crash2sim/sim_assets/`.
+**esmini (simulator; runs every scenario)**
+- Mac/Linux: `./scripts/setup_esmini.sh` downloads esmini's **demo package** (simulator + 3D cars and road scenes, ~150 MB).
+- Windows: download `esmini-demo_Windows.zip` from https://github.com/esmini/esmini/releases and unzip it into `crash2sim/tools/`.
+- The 3D models are found automatically in `<esmini>/resources/models`. Without them, videos show boxes, but the results are the same.
 
 **Ollama (LLM)**: install from https://ollama.com, then:
 ```bash
@@ -34,25 +34,39 @@ ollama pull llama3.1:8b          # ~5 GB; needs ~8 GB free RAM. Smaller: qwen2.5
 cp .env.example .env             # Windows: copy .env.example .env
 ```
 Set `ESMINI_BIN` to the folder that contains `esmini` / `esmini.exe`, for example
-`ESMINI_BIN=./tools/esmini/bin` or `ESMINI_BIN=C:\Users\you\capstone\crash2sim\tools\esmini\bin`.
+`ESMINI_BIN=./tools/esmini-demo/bin` or `ESMINI_BIN=C:\Users\you\capstone\crash2sim\tools\esmini-demo\bin`.
 
 ## 2. Smoke test (2 min)
 
 ```bash
-pytest -q                                          # 3 passed
+pytest -q                                          # 4 passed
 python run_pipeline.py --backend ground_truth --video
 ```
-You should see 4 reports with `reproduces report: True/False` and new files in `outputs/ground_truth/`.
-Open one scenario in a window: `tools/esmini/bin/esmini --window 60 60 1024 576 --osc scenarios/generated/ground_truth/CISS_A2.xosc`
+You should see 5 reports with `reproduces report: True/False` and new files in `outputs/ground_truth/`.
+Open one scenario in esmini's viewer (mouse to orbit; `k` changes the camera, Tab switches vehicles):
+`tools/esmini-demo/bin/esmini --window 60 60 1024 576 --path tools/esmini-demo/resources/models --osc scenarios/generated/ground_truth/CIREN_8392.xosc`
+
+## 2b. Play scenarios in esmini (no Python needed)
+
+- **Mac:** in Finder, open `crash2sim/play/` and double-click **Play Scenarios.command**. Pick 1–5.
+  (First time: if macOS blocks it, right-click → Open → Open.)
+- **Windows:** double-click `crash2sim\play\play.bat`.
+
+These play `scenarios/demo/`: the same crashes as the ground-truth scenarios, rendered in daylight so they're
+visible. The originals in `scenarios/generated/` keep the report's lighting (e.g. CIREN_8392 at night).
+Rebuild the daylight copies after editing ground truth: `python make_demo_scenarios.py`.
 
 ## 3. Replace the placeholder crash reports (Data team, Thu)
 
 The 4 files in `data/reports/` are **synthetic placeholders**. Replace them with 2 real cases of each type: 1 rear-end + 1 left turn across path per type.
 
-**Type A: CISS** (https://crashviewer.nhtsa.dot.gov → CISS Crash Viewer)
-1. Filter by crash type (rear-end; left turn across path / opposite direction). Pick cases with an EDR and a full narrative.
-2. Copy the case narrative into `narrative`.
-3. Copy the useful coded variables into `coded_fields`: light, weather, surface, speed limit, pre-crash movement, critical event, avoidance maneuver, EDR speeds.
+**Type A: CISS / CIREN** (https://crashviewer.nhtsa.dot.gov). Use the export, not copy-paste:
+1. Open a case (rear-end; left turn across path / opposite direction; head-on). Prefer cases with EDR data.
+2. Export the case to Excel and save it in `data/raw/` (gitignored: exports contain medical and personal data).
+3. Convert it: `python scripts/ciren_to_report.py data/raw/<export>.xlsx --id CISS_A1`
+   This writes `data/reports/CISS_A1.json` with the narrative (personal details removed), the coded fields and the EDR series.
+   Delete the placeholder file it replaces.
+4. Example already done: `CIREN_8392` (head-on), from the export Bala uploaded.
 
 **Type B: Standing General Order** (nhtsa.gov → Standing General Order on Crash Reporting → ADS incident report CSV)
 1. Open the CSV and filter `Crash With` / `SV Pre-Crash Movement` / `CP Pre-Crash Movement` for one rear-end and one left-turn case. Prefer rows where `Narrative` is not fully redacted.
@@ -74,6 +88,8 @@ Then, for each new report:
 - **Ground truth:** edit `data/ground_truth/<report_id>.json` by hand (what the team believes the scenario is). This is the manual "recreate the scenario from the data" step, and it's what the LLM gets scored against.
 - **Coverage:** update that row of `data/coverage.csv` (`stated` / `partial` / `missing` per column).
 - Remove the "placeholder" warning in `README.md` and update the two "Finding" sections with the new numbers.
+
+Optional: add `"validation_targets"` to the ground truth (see `data/ground_truth/CIREN_8392.json`) so the pipeline compares simulated impact speeds against EDR values.
 
 Check: `python run_pipeline.py --backend ground_truth` → does each one reproduce the crash? If not, adjust the assumptions in the ground truth file (gap, reaction time) and note why. That's a finding, too.
 
@@ -118,5 +134,6 @@ git push
 | `Connection refused localhost:11434` | Ollama isn't running: start the app or run `ollama serve` |
 | LLM is very slow | use `qwen2.5:3b`, or `--backend openai` with an API key |
 | `video: not rendered` | needs a display (normal laptop) and ffmpeg (`brew install ffmpeg` / `winget install ffmpeg`) |
-| Mac: "esmini can't be opened" | `xattr -dr com.apple.quarantine tools/esmini` |
+| Mac: "esmini can't be opened" | `xattr -dr com.apple.quarantine tools/esmini-demo` |
+| videos show boxes, not cars | models not found: set `ESMINI_MODELS=<esmini-demo>/resources/models` in `.env` |
 | `sim_failed` | open the `.xosc` in esmini with a window; `outputs/<backend>/<id>/esmini_log.txt` has the error |
