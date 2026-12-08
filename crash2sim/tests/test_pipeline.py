@@ -91,3 +91,16 @@ def test_sun_position_known_value():
     from crash2sim import enrich
     e = enrich.sun_position(33.95, -83.38, dt.datetime(2017, 10, 1, 17, 30, tzinfo=dt.timezone.utc))
     assert abs(e["elevation_deg"] - 52.5) < 0.5                # Athens GA solar noon, Oct 1
+
+
+def test_generated_xosc_pass_openscenario_xsd(tmp_path):
+    from lxml import etree
+    from crash2sim import whatif
+    xsd = etree.XMLSchema(etree.parse(str(ROOT / "sim_assets" / "schema" / "OpenSCENARIOv1.3.xsd")))
+    for p in GT:
+        spec = {k: v for k, v in json.loads(p.read_text()).items() if k != "validation_targets"}
+        clean, _ = schema.sanitize(spec)
+        for s in (clean, whatif.apply_variation(clean, {"environment": {"weather": "fog"},
+                                                        "adas": {"aeb": "camera", "lka_other": True}})[0]):
+            x = build.build_xosc(s, p.stem, tmp_path)
+            assert xsd.validate(etree.parse(str(x))), f"{p.stem}: {xsd.error_log.last_error}"

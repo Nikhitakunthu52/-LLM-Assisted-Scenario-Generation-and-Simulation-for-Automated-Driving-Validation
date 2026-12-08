@@ -1,11 +1,11 @@
 {
   "sim_collision": true,
-  "collision_time_s": 4.85,
-  "min_center_distance_m": 0.51,
-  "ego_brake_start_s": 4.9,
-  "duration_s": 8.85,
+  "collision_time_s": 4.9,
+  "min_center_distance_m": 1.05,
+  "ego_brake_start_s": 4.95,
+  "duration_s": 8.9,
   "impact_speed_ego_kph": 88.5,
-  "impact_speed_other_kph": 88.5,
-  "closing_speed_kph": 177.0,
+  "impact_speed_other_kph": 76.0,
+  "closing_speed_kph": 164.5,
   "reproduces_report": true
 }

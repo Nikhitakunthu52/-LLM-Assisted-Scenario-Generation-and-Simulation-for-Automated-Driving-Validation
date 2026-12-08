@@ -3,18 +3,18 @@
 <!-- Two-lane road. "Other" drifts over the center line into Ego's (oncoming) lane.          -->
 <!-- Ego reacts after a reaction time; Other may brake shortly before impact (e.g. from EDR). -->
 <OpenSCENARIO>
-   <FileHeader revMajor="1" revMinor="2" date="2026-11-18T17:16:07"
+   <FileHeader revMajor="1" revMinor="3" date="2026-12-07T23:23:13"
                description="crash2sim head_on from CIREN_8392" author="crash2sim"/>
    <ParameterDeclarations>
       <ParameterDeclaration name="EgoVehicle"        parameterType="string" value="car_white"/>
       <ParameterDeclaration name="OtherVehicle"      parameterType="string" value="car_red"/>
-      <ParameterDeclaration name="EgoStartS"         parameterType="double" value="265.8"/>
+      <ParameterDeclaration name="EgoStartS"         parameterType="double" value="264.5"/>
       <ParameterDeclaration name="EgoSpeed"          parameterType="double" value="24.583"/>
-      <ParameterDeclaration name="OtherSpeed"        parameterType="double" value="24.583"/>
+      <ParameterDeclaration name="OtherSpeed"        parameterType="double" value="24.306"/>
       <ParameterDeclaration name="OtherFinalSpeed"   parameterType="double" value="0.0"/>
-      <ParameterDeclaration name="OtherDecel"        parameterType="double" value="3.0"/>
-      <ParameterDeclaration name="OtherBrakeTTC"     parameterType="double" value="0"/>
-      <ParameterDeclaration name="DepartureDistance" parameterType="double" value="147.5"/>
+      <ParameterDeclaration name="OtherDecel"        parameterType="double" value="2.07"/>
+      <ParameterDeclaration name="OtherBrakeTTC"     parameterType="double" value="1.5"/>
+      <ParameterDeclaration name="DepartureDistance" parameterType="double" value="146.7"/>
       <ParameterDeclaration name="DepartureLatAcc"   parameterType="double" value="2.24"/>
       <ParameterDeclaration name="DepartureOffset"   parameterType="double" value="3.5"/>
       <ParameterDeclaration name="EgoReactionTime"   parameterType="double" value="0.0"/>
@@ -49,7 +49,7 @@
                         <Fog visualRange="100000"/>
                         <Precipitation precipitationType="dry" precipitationIntensity="0.0"/>
                      </Weather>
-                     <RoadCondition frictionScaleFactor="0.3"/>
+                     <RoadCondition frictionScaleFactor="1.0"/>
                   </Environment>
                </EnvironmentAction>
             </GlobalAction>
@@ -114,6 +114,32 @@
                         </ConditionGroup>
                      </StartTrigger>
                   </Event>
+                  <Event name="OtherBrakeEvent" priority="parallel" maximumExecutionCount="1">
+                     <Action name="OtherBrake">
+                        <PrivateAction>
+                           <LongitudinalAction>
+                              <SpeedAction>
+                                 <SpeedActionDynamics dynamicsShape="linear" dynamicsDimension="rate" value="$OtherDecel"/>
+                                 <SpeedActionTarget><AbsoluteTargetSpeed value="$OtherFinalSpeed"/></SpeedActionTarget>
+                              </SpeedAction>
+                           </LongitudinalAction>
+                        </PrivateAction>
+                     </Action>
+                     <StartTrigger>
+                        <ConditionGroup>
+                           <Condition name="BrakeTTC" delay="0" conditionEdge="rising">
+                              <ByEntityCondition>
+                                 <TriggeringEntities triggeringEntitiesRule="any"><EntityRef entityRef="Other"/></TriggeringEntities>
+                                 <EntityCondition>
+                                    <TimeToCollisionCondition value="$OtherBrakeTTC" freespace="true" rule="lessThan" relativeDistanceType="euclidianDistance" coordinateSystem="entity">
+                                       <TimeToCollisionConditionTarget><EntityRef entityRef="Ego"/></TimeToCollisionConditionTarget>
+                                    </TimeToCollisionCondition>
+                                 </EntityCondition>
+                              </ByEntityCondition>
+                           </Condition>
+                        </ConditionGroup>
+                     </StartTrigger>
+                  </Event>
 
                </Maneuver>
             </ManeuverGroup>
@@ -145,6 +171,7 @@
                   </Event>
                </Maneuver>
             </ManeuverGroup>
+
             <StartTrigger>
                <ConditionGroup>
                   <Condition name="ActStart" delay="0" conditionEdge="none">

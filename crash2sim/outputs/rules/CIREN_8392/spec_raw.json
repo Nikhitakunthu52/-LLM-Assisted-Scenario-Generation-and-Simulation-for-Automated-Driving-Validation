@@ -3,7 +3,7 @@
   "environment": {
     "light": "night",
     "weather": "clear",
-    "surface": "icy"
+    "surface": "dry"
   },
   "ego": {
     "vehicle": "car",
@@ -15,11 +15,11 @@
   "other": {
     "vehicle": "car",
     "maneuver": "lane_departure",
-    "speed_kph": 88.5,
+    "speed_kph": 87.5,
     "final_speed_kph": 0.0,
-    "decel_mps2": 3.0,
+    "decel_mps2": 2.07,
     "gap_m": null,
-    "brake_ttc_s": null
+    "brake_ttc_s": 1.5
   },
   "collision_reported": true,
   "assumptions": [

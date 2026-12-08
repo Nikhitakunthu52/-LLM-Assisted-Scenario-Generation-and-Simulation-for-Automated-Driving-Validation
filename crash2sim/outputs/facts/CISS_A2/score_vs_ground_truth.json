@@ -1,0 +1,14 @@
+{
+  "scenario_type": false,
+  "light": false,
+  "weather": true,
+  "surface": false,
+  "ego_vehicle": true,
+  "ego_speed_kph": true,
+  "ego_reacts": true,
+  "other_vehicle": false,
+  "other_maneuver": false,
+  "other_speed_kph": false,
+  "collision_reported": true,
+  "accuracy": 0.45
+}

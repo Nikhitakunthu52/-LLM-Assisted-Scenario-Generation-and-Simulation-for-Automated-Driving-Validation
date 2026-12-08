@@ -3,7 +3,7 @@
 <!-- Two-lane road. "Other" drifts over the center line into Ego's (oncoming) lane.          -->
 <!-- Ego reacts after a reaction time; Other may brake shortly before impact (e.g. from EDR). -->
 <OpenSCENARIO>
-   <FileHeader revMajor="1" revMinor="2" date="2026-12-03T19:50:27"
+   <FileHeader revMajor="1" revMinor="3" date="2026-12-07T23:23:11"
                description="crash2sim head_on from CIREN_8392" author="crash2sim"/>
    <ParameterDeclarations>
       <ParameterDeclaration name="EgoVehicle"        parameterType="string" value="car_white"/>
@@ -140,6 +140,7 @@
                         </ConditionGroup>
                      </StartTrigger>
                   </Event>
+
                </Maneuver>
             </ManeuverGroup>
             <ManeuverGroup maximumExecutionCount="1" name="EgoReactionGroup">
@@ -195,6 +196,7 @@
                   </Event>
                </Maneuver>
             </ManeuverGroup>
+
             <StartTrigger>
                <ConditionGroup>
                   <Condition name="ActStart" delay="0" conditionEdge="none">

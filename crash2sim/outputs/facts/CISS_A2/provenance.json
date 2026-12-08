@@ -1,0 +1,23 @@
+{
+  "provenance": [
+    {
+      "field": "environment.weather",
+      "value": "rain",
+      "source": "coded",
+      "evidence": "V1_weather = 'Rain'"
+    },
+    {
+      "field": "collision_reported",
+      "value": true,
+      "source": "coded",
+      "evidence": "case is an investigated crash (vehicles made contact)"
+    }
+  ],
+  "overridden": [],
+  "validation_targets": {},
+  "roles": {
+    "ego": "V1",
+    "other": "V2",
+    "reason": "default V1=ego, V2=other (roles not determinable from coded fields)"
+  }
+}

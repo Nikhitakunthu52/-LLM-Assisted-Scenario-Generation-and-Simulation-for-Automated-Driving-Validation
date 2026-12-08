@@ -1,0 +1,38 @@
+{
+  "scenario_type": "rear_end",
+  "environment": {
+    "light": "day",
+    "weather": "rain",
+    "surface": "dry"
+  },
+  "ego": {
+    "vehicle": "car",
+    "speed_kph": 50.0,
+    "reacts": true,
+    "reaction_time_s": 1.0,
+    "brake_decel_mps2": 7.0
+  },
+  "other": {
+    "vehicle": "car",
+    "maneuver": "decelerate",
+    "speed_kph": 50.0,
+    "final_speed_kph": 0.0,
+    "decel_mps2": 3.0,
+    "brake_ttc_s": null,
+    "gap_m": 20.8
+  },
+  "collision_reported": true,
+  "assumptions": [
+    "ego.reacts = True (defaults: assume ego reacted (most investigated crashes code an avoidance attempt))",
+    "ego.vehicle = car (defaults: passenger car)",
+    "ego.speed_kph = 50.0 (defaults: posted limit 50.0 km/h)",
+    "ego.reaction_time_s = 1.0 (defaults: day perception-reaction time)",
+    "ego.brake_decel_mps2 = 7.0 (defaults: dry braking)",
+    "other.vehicle = car (defaults: passenger car)",
+    "other.speed_kph = 50.0 (defaults: posted limit 50.0 km/h)",
+    "other.decel_mps2 = 3.0 (defaults: moderate braking)",
+    "pipeline: initial gap unknown, assumed 20.8 m"
+  ],
+  "missing_info": [],
+  "confidence": "medium"
+}
